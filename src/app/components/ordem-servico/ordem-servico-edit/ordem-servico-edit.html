@@ -19,52 +19,52 @@
                     }
                 </mat-form-field>
 
-                
-                    <mat-form-field appearance="outline">
-                        <mat-label>Data Entrada</mat-label>
-                        <input matInput mask="d0/m0/0000" [dropSpecialCharacters]="false" placeholder="Ex: 25/12/2026"
-                            formControlName="data_entrada" />
-                        @if (hasError('data_entrada', 'required')) {
-                        <mat-error>O campo Data Entrada é obrigatório</mat-error>
-                        }
-                        @if (hasError('data_entrada', 'maxlength')) {
-                        <mat-error>Tamanho máximo 10 caracteres</mat-error>
-                        }
-                    </mat-form-field>
 
-                    <mat-form-field appearance="outline">
-                        <mat-label>Data Saida</mat-label>
-                        <input matInput mask="d0/m0/0000" [dropSpecialCharacters]="false" placeholder="Ex: 25/12/2026"
-                            formControlName="data_saida" />
-                        @if (hasError('data_saida', 'maxlength')) {
-                        <mat-error>Tamanho máximo 10 caracteres</mat-error>
-                        }
-                    </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Data Entrada</mat-label>
+                    <input matInput mask="d0/m0/0000" [dropSpecialCharacters]="false" placeholder="Ex: 25/12/2026"
+                        formControlName="data_entrada" />
+                    @if (hasError('data_entrada', 'required')) {
+                    <mat-error>O campo Data Entrada é obrigatório</mat-error>
+                    }
+                    @if (hasError('data_entrada', 'maxlength')) {
+                    <mat-error>Tamanho máximo 10 caracteres</mat-error>
+                    }
+                </mat-form-field>
 
-                    <mat-form-field appearance="outline">
-                        <mat-label>Cliente</mat-label>
-                        <input matInput formControlName="cliente" />
-                    </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Data Saida</mat-label>
+                    <input matInput mask="d0/m0/0000" [dropSpecialCharacters]="false" placeholder="Ex: 25/12/2026"
+                        formControlName="data_saida" />
+                    @if (hasError('data_saida', 'maxlength')) {
+                    <mat-error>Tamanho máximo 10 caracteres</mat-error>
+                    }
+                </mat-form-field>
 
-                    <mat-form-field appearance="outline" style="flex: 1; min-width: 200px;">
-                        <mat-label>Automóvel</mat-label>
-                        <mat-select formControlName="automovelId">
-                            @for (auto of automoveis; track auto.id) {
-                            <mat-option [value]="auto.id">{{ auto.modelo }} - {{ auto.placa }}</mat-option>
-                            }
-                        </mat-select>
-                        @if (hasError('automovelId', 'required')) {
-                        <mat-error>O campo Automóvel é obrigatório</mat-error>
-                        }
-                    </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Cliente</mat-label>
+                    <input matInput formControlName="cliente" />
+                </mat-form-field>
 
-                    <mat-form-field class="observacao_ordem_servico" appearance="outline" style="width: 100%;">
-                        <textarea matInput formControlName="observacao" rows="3"></textarea>
-                        <mat-label>Observação</mat-label>
-                        @if (hasError('observacao', 'maxlength')) {
-                        <mat-error>Tamanho máximo 1000 caracteres</mat-error>
+                <mat-form-field appearance="outline" style="flex: 1; min-width: 200px;">
+                    <mat-label>Automóvel</mat-label>
+                    <mat-select formControlName="automovelId">
+                        @for (auto of automoveis; track auto.id) {
+                        <mat-option [value]="auto.id">{{ auto.modelo }} - {{ auto.placa }}</mat-option>
                         }
-                    </mat-form-field>
+                    </mat-select>
+                    @if (hasError('automovelId', 'required')) {
+                    <mat-error>O campo Automóvel é obrigatório</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field class="observacao_ordem_servico" appearance="outline" style="width: 100%;">
+                    <textarea matInput formControlName="observacao" rows="3"></textarea>
+                    <mat-label>Observação</mat-label>
+                    @if (hasError('observacao', 'maxlength')) {
+                    <mat-error>Tamanho máximo 1000 caracteres</mat-error>
+                    }
+                </mat-form-field>
             </div>
 
             <!-- Seção Dinâmica de Serviços (Vários para Vários / FormArray) -->
@@ -163,13 +163,21 @@
     </mat-dialog-content>
 
 
-        
+
     <mat-dialog-actions
         style="display: flex; justify-content: flex-end; gap: 10px; padding: 15px 0 0 0; border-top: 1px solid #eee;">
 
+        <!-- Email -->
+        <span [matTooltip]="!temEmail ? 'Desativado porque o cliente não tem e-mail cadastrado' : ''">
+            <button mat-raised-button (click)="enviarEmail()" color="primary" [disabled]="desabilitarBotaoEmail"
+                style="padding: 10px 30px; font-size: 16px;">
+                Email
+            </button>
+        </span>
+
         <!-- Imprimir -->
-        <button mat-raised-button (click)="imprimir()" color="primary" [disabled]="!formOrdemServico.valid || formOrdemServico.dirty"
-            style="padding: 10px 30px; font-size: 16px;">
+        <button mat-raised-button (click)="imprimir()" color="primary"
+            [disabled]="!formOrdemServico.valid || formOrdemServico.dirty" style="padding: 10px 30px; font-size: 16px;">
             Imprimir
         </button>
 

@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule, MatDialogActions } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { CrudService } from '../../crud.service';
 import { NgxMaskDirective } from 'ngx-mask';
@@ -26,6 +27,7 @@ import { firstValueFrom } from 'rxjs';
     MatSelectModule,
     MatDialogModule,
     MatDialogActions,
+    MatTooltipModule,
     NgxMaskDirective,
     FormsModule
   ],
@@ -47,6 +49,7 @@ export class OrdemServicoEdit implements OnInit {
   automovelId: string = '';
   automoveis: any[] = [];
   listaServicos: any[] = [];
+  temEmail: boolean = false;
 
   constructor(@Inject(MAT_DIALOG_DATA) public dataId: any,
     private fb: UntypedFormBuilder,
@@ -73,7 +76,8 @@ export class OrdemServicoEdit implements OnInit {
     this.formCliente = this.fb.group({
       cpf: [''],
       telefone: [''],
-      cidade: ['']
+      cidade: [''],
+      email: ['']
     });
 
     this.formCliente.disable();
@@ -162,7 +166,6 @@ export class OrdemServicoEdit implements OnInit {
     } catch (err) {
       console.error('Erro ao preencher o formulário de automóvel:', err);
     }
-
   }
 
   private async atualizaFormAutomovel(automovelId: string): Promise<void> {
@@ -258,6 +261,37 @@ export class OrdemServicoEdit implements OnInit {
     }
   }
 
+  enviarEmail() {
+  if (this.formOrdemServico.valid) {
+    // 1. Monta o objeto JSON esperado pela API ([FromBody])
+    const emailPayload = {
+      clienteId: this.formOrdemServico.value.clienteId,
+      osId: this.dataId
+    };
+    console.log('Payload para envio de e-mail:', emailPayload); // Log para depuração
+
+    try {
+      // 2. Altera a chamada para o método POST passando o payload
+      this.crudService.enviarEmail(emailPayload, this.resource + '/email').subscribe({
+  next: (response: any) => { // Tipado como 'any' ou a interface de resposta da sua API
+    this.crudService.showMessage('E-mail enviado com sucesso!', false);
+    
+    // Mantém o comportamento original de fechar a tela
+    this.submitclicked.emit(response);
+    this.dialogRef.close();
+  },
+  error: (err: any) => { // Tipado explicitamente como 'any'
+    console.error('Erro ao enviar o e-mail:', err);
+    this.crudService.showMessage('Falha ao enviar o e-mail. Tente novamente.', true);
+  }
+});
+    } catch (err: unknown) {
+      this.crudService.showMessage(`Error ${err}`, true);
+      this.router.navigate(['/ordem-servico']);
+    }
+  }
+}
+
   imprimir() {
   if (this.formOrdemServico.valid) {
     try {
@@ -294,8 +328,12 @@ export class OrdemServicoEdit implements OnInit {
       id: cliente.id ?? this.dataId,
       cpf: cliente.cpf ?? '',
       telefone: cliente.telefone ?? '',
-      cidade: cliente.cidade?.nome ?? ''
+      cidade: cliente.cidade?.nome ?? '',
+      email: cliente.email ?? ''
     });
+
+    //Caso não tenha email, desabilita o botão de enviar email
+    this.temEmail = !!cliente.email?.trim();
   }
 
   private async getOrdemServico(): Promise<void> {
@@ -364,5 +402,9 @@ export class OrdemServicoEdit implements OnInit {
 
   public hasError = (controlName: string, errorName: string) => {
     return this.formOrdemServico.controls[controlName].hasError(errorName);
+  }
+
+  get desabilitarBotaoEmail(): boolean {
+    return !this.formOrdemServico.valid || !this.temEmail || this.formOrdemServico.dirty;
   }
 }

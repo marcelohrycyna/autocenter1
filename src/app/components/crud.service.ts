@@ -45,6 +45,14 @@ export class CrudService{
     getFilePersonalizado(resource: string, pathPersonalizado: string): Observable<any>{
         return this.http.get(`${this.serverUrl}${resource}${pathPersonalizado}`, { responseType: 'blob' });
     }
+    
+    // postPersonalizado(resource: string, pathPersonalizado: string, payload: any): Observable<any>{
+    //     return this.http.post(`${this.serverUrl}${resource}${pathPersonalizado}`, payload);
+    // }
+
+    enviarEmail(payload: any, resource: string): Observable<any>{
+        return this.http.post<any>(`${this.serverUrl}${resource}`, payload);
+    }
 
     private get toastrService(): ToastrService{
         return this.injector.get(ToastrService);

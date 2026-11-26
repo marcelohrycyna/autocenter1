@@ -16,7 +16,7 @@ import { MatDialogModule } from '@angular/material/dialog';
     MatButtonModule,
     MatIconModule,
     HttpClientModule,
-    MatDialogModule
+    MatDialogModule,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
